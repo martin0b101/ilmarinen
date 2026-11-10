@@ -8,5 +8,5 @@ import (
 
 
 type Executor interface{
-	Execute(ctx context.Context, job *job.Job)
+	Execute(ctx context.Context, job *job.Job) error
 }

@@ -10,29 +10,29 @@ import (
 )
 
 const (
-	Address EnvKey = "ILMARINEN_ADDRESS"
-	Port    EnvKey = "ILMARINEN_PORT"
+    Address EnvKey = "ILMARINEN_ADDRESS"
+    Port    EnvKey = "ILMARINEN_PORT"
 
-	PostgresDatabaseHost EnvKey = "POSTGRES_HOST"
-	PostgresDB           EnvKey = "POSTGRES_DB"
-	PostgresUser         EnvKey = "POSTGRES_USER"
-	PostgresPassword     EnvKey = "POSTGRES_PWD"
-	PostgresPort         EnvKey = "POSTGRES_PORT"
+    PostgresDatabaseHost EnvKey = "POSTGRES_HOST"
+    PostgresDB           EnvKey = "POSTGRES_DB"
+    PostgresUser         EnvKey = "POSTGRES_USER"
+    PostgresPassword     EnvKey = "POSTGRES_PASSWORD"
+    PostgresPort         EnvKey = "POSTGRES_PORT"
 
-	WorkerCount   EnvKey = "WORKER_COUNT"
-	JobTimeout    EnvKey = "JOB_TIMEOUT"
-	MaxAttempts   EnvKey = "MAX_ATTEMPTS"
-	RetryDelay    EnvKey = "RETRY_DELAY"
-	LeaseDuration EnvKey = "LEASE_DURATION"
+    WorkerCount   EnvKey = "WORKER_COUNT"
+    JobTimeout    EnvKey = "JOB_TIMEOUT"
+    MaxAttempts   EnvKey = "MAX_ATTEMPTS"
+    RetryDelay    EnvKey = "RETRY_DELAY"
+    LeaseDuration EnvKey = "LEASE_DURATION"
 
-	DefaultAddress       string = "127.0.0.1"
-	DefaultPort          string = "9000"
-	DefaultPostgresPort  string = "5432"
-	DefaultWorkerCount   string = "3"
-	DefaultJobTimeout    string = "60s"
-	DefaultMaxAttempts   string = "3"
-	DefaultRetryDelay    string = "30s"
-	DefaultLeaseDuration string = "30m"
+    DefaultAddress       = "127.0.0.1"
+    DefaultPort          = "9000"
+    DefaultPostgresPort  = "5432"
+    DefaultWorkerCount   = "3"
+    DefaultJobTimeout    = "60s"
+    DefaultMaxAttempts   = "3"
+    DefaultRetryDelay    = "30s"
+    DefaultLeaseDuration = "30m"
 )
 
 type EnvKey string

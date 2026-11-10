@@ -22,10 +22,10 @@ lint:
 	go vet ./...
 
 database-up:
-	docker componse up -d
+	docker compose up -d
 
 database-down:
-	docker compone down
+	docker compose down
 
 migrate-up:
 	migrate -path migrations -database "$(DB_URL)" up

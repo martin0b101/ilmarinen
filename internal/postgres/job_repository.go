@@ -5,12 +5,13 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
+	pkgErrors "github.com/martin0b101/ilmarinen/internal/errors"
+	"github.com/martin0b101/ilmarinen/internal/job"
 	"github.com/martin0b101/ilmarinen/internal/model"
 	"github.com/martin0b101/ilmarinen/internal/repository"
-	pkgErrors "github.com/martin0b101/ilmarinen/internal/errors"
-
 )
 
 type JobRepository struct {
@@ -18,7 +19,7 @@ type JobRepository struct {
 }
 
 // ClaimNext implements [repository.JobRepository].
-func (jr *JobRepository) ClaimNext(ctx context.Context) (*model.JobModel, error) {
+func (jr *JobRepository) ClaimNext(ctx context.Context) (*job.Job, error) {
     query := `
         WITH next_job AS (
             SELECT id
@@ -48,19 +49,19 @@ func (jr *JobRepository) ClaimNext(ctx context.Context) (*model.JobModel, error)
             j.completed_at
     `
 
-    var job model.JobModel
+    var jobModel model.JobModel
 
     err := jr.db.QueryRowContext(ctx, query).Scan(
-        &job.ID,
-        &job.Type,
-        &job.Payload,
-        &job.Status,
-        &job.Attempts,
-        &job.MaxAttempts,
-        &job.ScheduledAt,
-        &job.CreatedAt,
-        &job.UpdatedAt,
-        &job.CompletedAt,
+        &jobModel.ID,
+        &jobModel.Type,
+        &jobModel.Payload,
+        &jobModel.Status,
+        &jobModel.Attempts,
+        &jobModel.MaxAttempts,
+        &jobModel.ScheduledAt,
+        &jobModel.CreatedAt,
+        &jobModel.UpdatedAt,
+        &jobModel.CompletedAt,
     )
 
     if err != nil {
@@ -71,11 +72,15 @@ func (jr *JobRepository) ClaimNext(ctx context.Context) (*model.JobModel, error)
         return nil, fmt.Errorf("claim next job: %w", err)
     }
 
-    return &job, nil
+	job, err := toDomain(jobModel)
+	if err != nil{
+		return nil, err
+	}
+    return job, nil
 }
 
 // Create implements [repository.JobRepository].
-func (j *JobRepository) Create(ctx context.Context, job model.JobModel) error {
+func (j *JobRepository) Create(ctx context.Context, job *job.Job) error {
 	query := `
         INSERT INTO jobs (
             id,
@@ -95,16 +100,16 @@ func (j *JobRepository) Create(ctx context.Context, job model.JobModel) error {
 	_, err := j.db.ExecContext(
 		ctx,
 		query,
-		job.ID,
-		job.Type,
-		job.Payload,
-		job.Status,
-		job.Attempts,
-		job.MaxAttempts,
-		job.ScheduledAt,
-		job.CreatedAt,
-		job.UpdatedAt,
-		job.CompletedAt,
+		job.Id(),
+		job.Type(),
+		job.Payload(),
+		job.Status(),
+		job.Attempts(),
+		job.MaxAttempts(),
+		job.ScheduledAt(),
+		job.CreatedAt(),
+		job.UpdatedAt(),
+		job.CompletedAt(),
 	)
 
 	if err != nil {
@@ -159,7 +164,7 @@ func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.JobMo
 }
 
 // Update implements [repository.JobRepository].
-func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job model.JobModel) error {
+func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *job.Job) error {
 
 	query := `
     UPDATE jobs
@@ -174,11 +179,11 @@ func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job model.JobM
 	result, err := j.db.ExecContext(
 		ctx,
 		query,
-		job.Status,
-		job.Attempts,
-		job.UpdatedAt,
-		job.CompletedAt,
-		job.ID,
+		job.Status(),
+		job.Attempts(),
+		time.Now(),
+		time.Now(),
+		job.Id(),
 	)
 	if err != nil {
 		return fmt.Errorf("update job: %w", err)
@@ -190,7 +195,7 @@ func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job model.JobM
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("job with ID %s not found", job.ID)
+		return fmt.Errorf("job with ID %s not found", job.Id())
 	}
 
 	return nil

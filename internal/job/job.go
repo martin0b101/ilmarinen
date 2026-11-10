@@ -7,16 +7,14 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/martin0b101/ilmarinen/config"
+	errPkg "github.com/martin0b101/ilmarinen/internal/errors"
 )
 
 const (
 	EmailJobType  JobType = "EMAIL"
 	ReportJobType JobType = "REPORT"
 )
-
-type Payload interface {
-	Validate() error
-}
 
 type JobType string
 
@@ -34,93 +32,24 @@ type Job struct {
 	retryDelay  time.Duration
 }
 
-type EmailPayload struct {
-	To      string
-	Subject string
-	Body    string
-}
-
-func NewEmailPayload(payload json.RawMessage) (*EmailPayload, error) {
-	if payload == nil {
-		return nil, fmt.Errorf("paylod is empty")
-	}
-	var email EmailPayload
-	err := json.Unmarshal(payload, &email)
+func NewJob(jobType JobType, payload json.RawMessage, cfg config.JobConfig) *Job {
+	jobPayload, err := DecodePayload(jobType, payload)
 	if err != nil {
-		return nil, err
+		return nil
 	}
-
-	err = email.Validate()
-	if err != nil {
-		return nil, err
-	}
-
-	return &email, nil
-}
-
-func (ep *EmailPayload) Validate() error {
-	return nil
-}
-
-type ReportPayload struct {
-	ReportId string
-}
-
-func NewReportPayload(payload json.RawMessage) (*ReportPayload, error) {
-	if payload == nil {
-		return nil, fmt.Errorf("paylod is empty")
-	}
-	var report ReportPayload
-	err := json.Unmarshal(payload, &report)
-	if err != nil {
-		return nil, err
-	}
-
-	err = report.Validate()
-	if err != nil {
-		return nil, err
-	}
-
-	return &report, nil
-}
-
-func (rp *ReportPayload) Validate() error {
-	return nil
-}
-
-func NewJob(jobType JobType, payload json.RawMessage, maxAttempts int, retryDelay time.Duration) *Job {
 
 	job := &Job{
 		id:          uuid.New(),
 		jobType:     jobType,
+		payload:     jobPayload,
 		status:      Pending,
 		attempts:    0,
-		maxAttempts: maxAttempts,
+		maxAttempts: cfg.MaxAttempts,
 		createdAt:   time.Now(),
 		updatedAt:   time.Now(),
 		scheduledAt: time.Now(),
-		retryDelay:  retryDelay,
+		retryDelay:  cfg.RetryDelay,
 	}
-
-	switch jobType {
-	case ReportJobType:
-		payload, err := NewReportPayload(payload)
-		if err != nil {
-			return nil
-		}
-		job.payload = payload
-		break
-	case EmailJobType:
-		payload, err := NewReportPayload(payload)
-		if err != nil {
-			return nil
-		}
-		job.payload = payload
-		break
-	default:
-		return nil
-	}
-
 	return job
 }
 
@@ -146,6 +75,22 @@ func (j *Job) Attempts() int {
 
 func (j *Job) ScheduledAt() time.Time {
 	return j.scheduledAt
+}
+
+func (j *Job) CompletedAt() *time.Time {
+	return j.completedAt
+}
+
+func (j *Job) UpdatedAt() time.Time {
+	return j.updatedAt
+}
+
+func (j *Job) CreatedAt() time.Time {
+	return j.createdAt
+}
+
+func (j *Job) MaxAttempts() int {
+	return j.maxAttempts	
 }
 
 func (j *Job) Validate() error {
@@ -223,7 +168,7 @@ func (j *Job) Retry() error {
 		return fmt.Errorf("no execution was attempted")
 	}
 	if j.attempts >= j.maxAttempts {
-		return fmt.Errorf("maximum job attempts reached")
+		return errPkg.ErrMaxRetries
 	}
 	err := j.setStatus(Pending)
 	if err != nil {
@@ -231,4 +176,68 @@ func (j *Job) Retry() error {
 	}
 	j.setBackOffTime()
 	return nil
+}
+
+type JobState struct {
+	ID          uuid.UUID
+	Type        JobType
+	Payload     Payload
+	Status      JobStatus
+	Attempts    int
+	MaxAttempts int
+	ScheduledAt time.Time
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+	CompletedAt *time.Time
+}
+
+func RestoreJob(state JobState) (*Job, error) {
+	if state.ID == uuid.Nil {
+		return nil, fmt.Errorf("job ID cannot be empty")
+	}
+
+	if state.MaxAttempts <= 0 {
+		return nil, fmt.Errorf("max attempts must be greater than zero")
+	}
+
+	if state.Attempts < 0 || state.Attempts > state.MaxAttempts {
+		return nil, fmt.Errorf("invalid job attempts")
+	}
+
+	if state.Payload == nil {
+		return nil, fmt.Errorf("job payload cannot be nil")
+	}
+
+	return &Job{
+		id:          state.ID,
+		jobType:     state.Type,
+		payload:     state.Payload,
+		status:      state.Status,
+		attempts:    state.Attempts,
+		maxAttempts: state.MaxAttempts,
+		scheduledAt: state.ScheduledAt,
+		createdAt:   state.CreatedAt,
+		updatedAt:   state.UpdatedAt,
+		completedAt: state.CompletedAt,
+	}, nil
+}
+
+func DecodePayload(jobType JobType, payload json.RawMessage) (Payload, error) {
+	if jobType == EmailJobType {
+		var emailPayload EmailPayload
+		err := json.Unmarshal(payload, &emailPayload)
+		if err != nil {
+			return nil, err
+		}
+		return &emailPayload, nil
+	}
+	if jobType == ReportJobType {
+		var reportPayload ReportPayload
+		err := json.Unmarshal(payload, &reportPayload)
+		if err != nil {
+			return nil, err
+		}
+		return &reportPayload, nil
+	}
+	return nil, fmt.Errorf("not a valid job type")
 }

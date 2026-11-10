@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/martin0b101/ilmarinen/config"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -15,11 +16,16 @@ var testEmailMsg = json.RawMessage(`{
     "body": "Test email"
 }`)
 
+var defaultConfig = config.JobConfig{
+	MaxAttempts: defaultMaxAttempts,
+	RetryDelay: defaultRetryDelay,
+}
+
 var defaultMaxAttempts int = 3
-var defaultRetyrDelay time.Duration = 5 * time.Second
+var defaultRetryDelay time.Duration = 5 * time.Second
 
 func SetupEmailJob() *Job {
-	return NewJob(EmailJobType, testEmailMsg, defaultMaxAttempts, defaultRetyrDelay)
+	return NewJob(EmailJobType, testEmailMsg, defaultConfig)
 }
 
 func TestTransitions(t *testing.T) {
@@ -46,7 +52,7 @@ func TestTransitions(t *testing.T) {
 		{
 			name: "not valid transitions",
 			setup: func() *Job {
-				job := NewJob(EmailJobType, testEmailMsg, defaultMaxAttempts, defaultRetyrDelay)
+				job := NewJob(EmailJobType, testEmailMsg, defaultConfig)
 				_ = job.Start()
 				return job
 			},
