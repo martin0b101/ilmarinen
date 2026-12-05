@@ -1,14 +1,12 @@
-package http
+package api
 
 import (
 	"context"
 	"fmt"
+	"github.com/go-chi/chi/v5"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 	"net/http"
 	"time"
-
-	"github.com/go-chi/chi/v5"
-	"github.com/martin0b101/ilmarinen/internal/api/handlers"
-	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 )
 
 type Server struct {
@@ -34,16 +32,7 @@ func NewServer(address string, port int, queueService *queue.QueueService) *Serv
 }
 
 func (s *Server) registerRoutes(router chi.Router, queueService *queue.QueueService) {
-	jobHandler := handlers.NewJobHandler(queueService)
-
-	router.Route("/jobs", func(r chi.Router) {
-		r.Post("/", jobHandler.CreateJob)
-	})
-
-	router.Route("/workflows", func(r chi.Router) {
-		workflowHandler := handlers.NewWorkflowHandler()
-		r.Post("/", workflowHandler.CreateWorkflow)
-	})
+	registerRoutes(router, queueService)
 }
 
 func (s *Server) Start() error {
