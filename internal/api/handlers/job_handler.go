@@ -4,11 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/martin0b101/ilmarinen/internal/queue"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 )
-
-
-
 
 type JobHandler struct {
 	queueService *queue.QueueService
@@ -26,7 +23,7 @@ type CreateJobRequest struct {
 }
 
 type CreateJobResponse struct {
-	ID     string `json:"id"`
+	ID string `json:"id"`
 }
 
 func (h *JobHandler) CreateJob(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +50,7 @@ func (h *JobHandler) CreateJob(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := CreateJobResponse{
-		ID:  jobId.String(),
+		ID: jobId.String(),
 	}
 
 	w.Header().Set("Content-Type", "application/json")

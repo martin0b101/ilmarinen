@@ -90,7 +90,7 @@ func (j *Job) CreatedAt() time.Time {
 }
 
 func (j *Job) MaxAttempts() int {
-	return j.maxAttempts	
+	return j.maxAttempts
 }
 
 func (j *Job) Validate() error {

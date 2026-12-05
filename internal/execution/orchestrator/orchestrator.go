@@ -4,26 +4,26 @@ import (
 	"context"
 	"sync"
 
-	"github.com/martin0b101/ilmarinen/internal/executor"
-	"github.com/martin0b101/ilmarinen/internal/queue"
-	"github.com/martin0b101/ilmarinen/internal/worker"
+	executorPkg "github.com/martin0b101/ilmarinen/internal/execution/executor"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
+	"github.com/martin0b101/ilmarinen/internal/execution/worker"
 )
 
 type Orchestrator struct {
-	workerCount int
-	queueService *queue.QueueService
-	executorRegistry *executor.Registry 
+	workerCount      int
+	queueService     *queue.QueueService
+	executorRegistry *executorPkg.Registry
 }
 
-func NewOrchestrator(workerCount int, queue *queue.QueueService, registry *executor.Registry) *Orchestrator{
+func NewOrchestrator(workerCount int, queue *queue.QueueService, registry *executorPkg.Registry) *Orchestrator {
 	return &Orchestrator{
-		workerCount: workerCount,
-		queueService: queue,
+		workerCount:      workerCount,
+		queueService:     queue,
 		executorRegistry: registry,
 	}
 }
 
-func (o *Orchestrator) Run(ctx context.Context) error{
+func (o *Orchestrator) Run(ctx context.Context) error {
 	var wg sync.WaitGroup
 
 	workerErrors := make(chan error, o.workerCount)

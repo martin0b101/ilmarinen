@@ -18,7 +18,7 @@ var testEmailMsg = json.RawMessage(`{
 
 var defaultConfig = config.JobConfig{
 	MaxAttempts: defaultMaxAttempts,
-	RetryDelay: defaultRetryDelay,
+	RetryDelay:  defaultRetryDelay,
 }
 
 var defaultMaxAttempts int = 3

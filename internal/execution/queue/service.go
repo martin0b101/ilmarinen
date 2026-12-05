@@ -7,21 +7,21 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/martin0b101/ilmarinen/config"
+	jobPkg "github.com/martin0b101/ilmarinen/internal/domain/job"
 	errPkg "github.com/martin0b101/ilmarinen/internal/errors"
-	jobPkg "github.com/martin0b101/ilmarinen/internal/job"
 
 	"github.com/martin0b101/ilmarinen/internal/repository"
 )
 
 type QueueService struct {
 	jobRepository repository.JobRepository
-	jobCfg *config.JobConfig
+	jobCfg        *config.JobConfig
 }
 
 func NewQueueService(jobRepository repository.JobRepository, config *config.JobConfig) *QueueService {
 	return &QueueService{
 		jobRepository: jobRepository,
-		jobCfg: config,
+		jobCfg:        config,
 	}
 }
 

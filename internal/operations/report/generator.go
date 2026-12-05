@@ -2,10 +2,9 @@ package report
 
 import "context"
 
-
 type Report struct {
 	Location string
-	Format string
+	Format   string
 }
 
 type Generator interface {

@@ -11,13 +11,13 @@ import (
 	"time"
 
 	"github.com/martin0b101/ilmarinen/config"
-	"github.com/martin0b101/ilmarinen/internal/executor"
-	httpServer "github.com/martin0b101/ilmarinen/internal/http"
-	"github.com/martin0b101/ilmarinen/internal/job"
+	httpServer "github.com/martin0b101/ilmarinen/internal/api"
+	"github.com/martin0b101/ilmarinen/internal/domain/job"
+	"github.com/martin0b101/ilmarinen/internal/execution/executor"
+	"github.com/martin0b101/ilmarinen/internal/execution/orchestrator"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 	"github.com/martin0b101/ilmarinen/internal/operations/email"
-	"github.com/martin0b101/ilmarinen/internal/orchestrator"
 	"github.com/martin0b101/ilmarinen/internal/postgres"
-	"github.com/martin0b101/ilmarinen/internal/queue"
 )
 
 func main() {
@@ -49,10 +49,9 @@ func run() error {
 	queueService := queue.NewQueueService(jobRepository, &cfg.Job)
 	registry := executor.NewRegistry()
 
-  
-    emailSender := email.NewSmtpSender()
-    emailExecutor := executor.NewEmailExecutor(emailSender)
-    registry.Register(job.EmailJobType, emailExecutor)
+	emailSender := email.NewSmtpSender()
+	emailExecutor := executor.NewEmailExecutor(emailSender)
+	registry.Register(job.EmailJobType, emailExecutor)
 
 	app := orchestrator.NewOrchestrator(
 		cfg.Worker.Counter,

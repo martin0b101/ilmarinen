@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/martin0b101/ilmarinen/internal/queue"
-	"github.com/martin0b101/ilmarinen/internal/http/handlers"
+	"github.com/martin0b101/ilmarinen/internal/api/handlers"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 )
 
 type Server struct {
@@ -38,6 +38,11 @@ func (s *Server) registerRoutes(router chi.Router, queueService *queue.QueueServ
 
 	router.Route("/jobs", func(r chi.Router) {
 		r.Post("/", jobHandler.CreateJob)
+	})
+
+	router.Route("/workflows", func(r chi.Router) {
+		workflowHandler := handlers.NewWorkflowHandler()
+		r.Post("/", workflowHandler.CreateWorkflow)
 	})
 }
 

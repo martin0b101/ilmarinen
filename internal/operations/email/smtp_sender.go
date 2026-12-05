@@ -10,7 +10,7 @@ var _ Sender = (*SmtpSender)(nil)
 type SmtpSender struct {
 }
 
-func NewSmtpSender() *SmtpSender{
+func NewSmtpSender() *SmtpSender {
 	return &SmtpSender{}
 }
 
