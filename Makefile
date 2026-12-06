@@ -24,8 +24,14 @@ lint:
 database-up:
 	docker compose up -d
 
+kafka-up:
+	docker compose up -d kafka
+
 database-down:
 	docker compose down
+
+kafka-down:
+	docker compose down kafka
 
 migrate-up:
 	migrate -path migrations -database "$(DB_URL)" up

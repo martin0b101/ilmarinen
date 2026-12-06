@@ -17,6 +17,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-
+  kafka:
+    image: apache/kafka:latest
+    ports:
+      - "9092:9092"
 volumes:
   postgres_data:
