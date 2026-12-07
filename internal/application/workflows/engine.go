@@ -5,15 +5,35 @@ import (
 	"encoding/json"
 
 	workflowPkg "github.com/martin0b101/ilmarinen/internal/domain/workflow"
+	"github.com/martin0b101/ilmarinen/internal/events"
+	"github.com/martin0b101/ilmarinen/internal/repository"
 )
 
-type WorkflowEngine struct {
-	queue JobEnqueuer
+type WorkflowHandler interface {
+	HandleJobCompleted(
+		ctx context.Context,
+		event events.JobResult,
+	) error
+
+	HandleJobFailed(
+		ctx context.Context,
+		event events.JobResult,
+	) error
 }
 
-func NewWorkflowEngine(queue JobEnqueuer) *WorkflowEngine {
+type WorkflowEngine struct {
+	repository repository.WorkflowRepository
+	queue JobEnqueuer
+	producer JobPublisher
+}
+
+var _ WorkflowHandler = (*WorkflowEngine)(nil)
+
+func NewWorkflowEngine(repository repository.WorkflowRepository, queue JobEnqueuer, producer JobPublisher) *WorkflowEngine {
 	return &WorkflowEngine{
+		repository: repository,
 		queue: queue,
+		producer: producer,
 	}
 }
 
@@ -44,4 +64,14 @@ func (we *WorkflowEngine) StartWorkflow(workflow *workflowPkg.Workflow) error {
 	}
 
 	return nil
+}
+
+// HandleJobCompleted implements [kafka.WorkflowHandler].
+func (we *WorkflowEngine) HandleJobCompleted(ctx context.Context, event events.JobResult) error {
+	panic("unimplemented")
+}
+
+// HandleJobFailed implements [kafka.WorkflowHandler].
+func (we *WorkflowEngine) HandleJobFailed(ctx context.Context, event events.JobResult) error {
+	panic("unimplemented")
 }

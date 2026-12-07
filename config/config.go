@@ -25,6 +25,8 @@ const (
 	RetryDelay    EnvKey = "RETRY_DELAY"
 	LeaseDuration EnvKey = "LEASE_DURATION"
 
+	KafkaBrokers EnvKey = "KAFKA_BROKERS"
+
 	DefaultAddress       = "127.0.0.1"
 	DefaultPort          = "9000"
 	DefaultPostgresPort  = "5432"
@@ -55,6 +57,7 @@ type Config struct {
 	Database DatabaseConfig
 	Worker   WorkerConfig
 	Job      JobConfig
+	Kafka   KafkaConfig
 }
 
 func (c Config) Validate() error {
@@ -147,6 +150,10 @@ func (jc JobConfig) validate() error {
 	return nil
 }
 
+type KafkaConfig struct {
+	Brokers []string
+}
+
 func LoadConfig() (*Config, error) {
 	_ = godotenv.Load()
 
@@ -185,6 +192,8 @@ func LoadConfig() (*Config, error) {
 		return nil, fmt.Errorf("parse LEASE_DURATION: %w", err)
 	}
 
+	kafkaBrokers := KafkaBrokers.GetValue()
+
 	cfg := &Config{
 		Address: Address.GetValueOrDefault(DefaultAddress),
 		Port:    port,
@@ -203,6 +212,9 @@ func LoadConfig() (*Config, error) {
 			MaxAttempts:   maxAttempts,
 			RetryDelay:    retryDelay,
 			LeaseDuration: leaseDuration,
+		},
+		Kafka: KafkaConfig{
+			Brokers: []string{kafkaBrokers},
 		},
 	}
 

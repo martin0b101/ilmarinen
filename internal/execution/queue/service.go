@@ -9,9 +9,14 @@ import (
 	"github.com/martin0b101/ilmarinen/config"
 	jobPkg "github.com/martin0b101/ilmarinen/internal/domain/job"
 	errPkg "github.com/martin0b101/ilmarinen/internal/errors"
+	"github.com/martin0b101/ilmarinen/internal/events"
 
 	"github.com/martin0b101/ilmarinen/internal/repository"
 )
+
+type JobHandler interface {
+	HandleJobRequested(ctx context.Context, event events.JobRequested) error
+}
 
 type QueueService struct {
 	jobRepository repository.JobRepository
@@ -59,4 +64,15 @@ func (q *QueueService) Fail(ctx context.Context, job *jobPkg.Job) error {
 		return err
 	}
 	return q.jobRepository.Update(ctx, job.Id(), job)
+}
+
+
+// HandleJobRequested implements [JobHandler].
+func (q *QueueService) HandleJobRequested(ctx context.Context, event events.JobRequested) error {
+	_, err := q.Enqueue(ctx, event.JobType, event.Payload)
+	if err != nil {
+		return err
+	}
+	// Do something with the returned ID, e.g., publish an event
+	return nil
 }

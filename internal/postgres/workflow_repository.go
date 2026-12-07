@@ -1,11 +1,18 @@
 package postgres
 
 import (
+	"database/sql"
+
 	"github.com/martin0b101/ilmarinen/internal/domain/workflow"
 	"github.com/martin0b101/ilmarinen/internal/repository"
 )
 
 type WorkflowRepository struct {
+	db *sql.DB
+}
+
+func NewWorkflowRepository(db *sql.DB) *WorkflowRepository {
+	return &WorkflowRepository{db: db}
 }
 
 // CreateWorkflow implements [repository.WorkflowRepository].

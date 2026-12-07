@@ -12,10 +12,12 @@ import (
 
 	"github.com/martin0b101/ilmarinen/config"
 	httpServer "github.com/martin0b101/ilmarinen/internal/api"
+	"github.com/martin0b101/ilmarinen/internal/application/workflows"
 	"github.com/martin0b101/ilmarinen/internal/domain/job"
 	"github.com/martin0b101/ilmarinen/internal/execution/executor"
 	"github.com/martin0b101/ilmarinen/internal/execution/orchestrator"
 	"github.com/martin0b101/ilmarinen/internal/execution/queue"
+	kafkaPkg "github.com/martin0b101/ilmarinen/internal/messaging/kafka"
 	"github.com/martin0b101/ilmarinen/internal/operations/email"
 	"github.com/martin0b101/ilmarinen/internal/postgres"
 )
@@ -45,13 +47,37 @@ func run() error {
 	}
 	defer db.Close()
 
+	//kafka
+	producer := kafkaPkg.NewProducer(cfg.Kafka.Brokers)
+	defer producer.Close()
+
+
 	jobRepository := postgres.NewJobRepository(db)
 	queueService := queue.NewQueueService(jobRepository, &cfg.Job)
 	registry := executor.NewRegistry()
 
+	workflowRepository := postgres.NewWorkflowRepository(db)
+	workflowEngine := workflows.NewWorkflowEngine(workflowRepository, queueService, producer)
+
 	emailSender := email.NewSmtpSender()
 	emailExecutor := executor.NewEmailExecutor(emailSender)
 	registry.Register(job.EmailJobType, emailExecutor)
+
+
+
+	// kafka consumers
+	workflowConsumer := kafkaPkg.NewWorkflowConsumer(
+		cfg.Kafka.Brokers,
+		workflowEngine,
+	)
+	defer workflowConsumer.Close()
+
+
+	jobConsumer := kafkaPkg.NewJobConsumer(
+		cfg.Kafka.Brokers,
+		queueService,
+	)
+	defer jobConsumer.Close()
 
 	app := orchestrator.NewOrchestrator(
 		cfg.Worker.Counter,
@@ -65,7 +91,7 @@ func run() error {
 		queueService,
 	)
 
-	errCh := make(chan error, 2)
+	errCh := make(chan error, 4)
 
 	// Start HTTP server.
 	go func() {
@@ -81,6 +107,19 @@ func run() error {
 			errCh <- err
 		}
 	}()
+
+	go func() {
+		if err := workflowConsumer.Start(ctx); err != nil {
+			errCh <- err
+		}
+	}()
+
+	go func() {
+		if err := jobConsumer.Start(ctx); err != nil {
+			errCh <- err
+		}
+	}()
+
 
 	var runErr error
 
