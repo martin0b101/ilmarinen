@@ -58,6 +58,7 @@ func run() error {
 
 	workflowRepository := postgres.NewWorkflowRepository(db)
 	workflowEngine := workflows.NewWorkflowEngine(workflowRepository, queueService, producer)
+	workflowService := workflows.NewService(workflowRepository)
 
 	emailSender := email.NewSmtpSender()
 	emailExecutor := executor.NewEmailExecutor(emailSender)
@@ -89,6 +90,7 @@ func run() error {
 		cfg.Address,
 		cfg.Port,
 		queueService,
+		workflowService,
 	)
 
 	errCh := make(chan error, 4)

@@ -1,11 +1,11 @@
-package postgres
+package job
 
 import (
 	jobPkg "github.com/martin0b101/ilmarinen/internal/domain/job"
 	"github.com/martin0b101/ilmarinen/internal/postgres/model"
 )
 
-func toDomain(m model.JobModel) (*jobPkg.Job, error) {
+func ToDomain(m model.JobModel) (*jobPkg.Job, error) {
 	jobType := jobPkg.JobType(m.Type)
 	payload, err := jobPkg.DecodePayload(jobType, m.Payload)
 	if err != nil {
@@ -25,6 +25,6 @@ func toDomain(m model.JobModel) (*jobPkg.Job, error) {
 	})
 }
 
-func toModel(job *jobPkg.Job) (model.JobModel, error) {
+func ToModel(job *jobPkg.Job) (model.JobModel, error) {
 	return model.JobModel{}, nil
 }

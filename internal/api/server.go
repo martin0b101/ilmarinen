@@ -3,17 +3,19 @@ package api
 import (
 	"context"
 	"fmt"
-	"github.com/go-chi/chi/v5"
-	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 	"net/http"
 	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/martin0b101/ilmarinen/internal/application/workflows"
+	"github.com/martin0b101/ilmarinen/internal/execution/queue"
 )
 
 type Server struct {
 	server *http.Server
 }
 
-func NewServer(address string, port int, queueService *queue.QueueService) *Server {
+func NewServer(address string, port int, queueService *queue.QueueService, workflowService *workflows.Service) *Server {
 	router := chi.NewRouter()
 
 	s := &Server{
@@ -26,13 +28,13 @@ func NewServer(address string, port int, queueService *queue.QueueService) *Serv
 		},
 	}
 
-	s.registerRoutes(router, queueService)
+	s.registerRoutes(router, queueService, workflowService)
 
 	return s
 }
 
-func (s *Server) registerRoutes(router chi.Router, queueService *queue.QueueService) {
-	registerRoutes(router, queueService)
+func (s *Server) registerRoutes(router chi.Router, queueService *queue.QueueService, workflowService *workflows.Service) {
+	registerRoutes(router, queueService, workflowService)
 }
 
 func (s *Server) Start() error {

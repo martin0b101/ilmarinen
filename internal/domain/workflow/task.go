@@ -5,16 +5,18 @@ import "uuid"
 type Task struct {
 	ID            string
 	Name          string
+	Description   string
 	Payload       *string
 	JobType       string
 	Dependencies  []string
 	Configuration map[string]any
 }
 
-func NewTask(name string, jobType string, dependencies []string, configuration map[string]any, payload *string) *Task {
+func NewTask(name, description string, jobType string, dependencies []string, configuration map[string]any, payload *string) *Task {
 	return &Task{
 		ID:            uuid.New().String(),
 		Name:          name,
+		Description:   description,
 		Payload:       payload,
 		JobType:       jobType,
 		Dependencies:  dependencies,

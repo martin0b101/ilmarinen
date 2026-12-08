@@ -4,15 +4,17 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/martin0b101/ilmarinen/internal/domain/workflow"
+	"github.com/martin0b101/ilmarinen/internal/application/workflows"
 )
 
 type WorkflowHandler struct {
-	workflow *workflow.Workflow
+	workflowService *workflows.Service
 }
 
-func NewWorkflowHandler() *WorkflowHandler {
-	return &WorkflowHandler{}
+func NewWorkflowHandler(workflowService *workflows.Service) *WorkflowHandler {
+	return &WorkflowHandler{
+		workflowService: workflowService,
+	}
 }
 
 type CreateWorkflowRequest struct {
@@ -32,7 +34,13 @@ func (h *WorkflowHandler) CreateWorkflow(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	workflow := workflow.NewWorkflow(req.Name, req.Description)
+	
+	workflow, err := h.workflowService.CreateWorkflow(r.Context(), req.Name, req.Description)
+	if err != nil{
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
 	response := CreateWorkflowResponse{
 		ID: workflow.ID,
 	}

@@ -1,6 +1,7 @@
 package postgres
 
 import (
+	"context"
 	"database/sql"
 
 	"github.com/martin0b101/ilmarinen/internal/domain/workflow"
@@ -16,8 +17,25 @@ func NewWorkflowRepository(db *sql.DB) *WorkflowRepository {
 }
 
 // CreateWorkflow implements [repository.WorkflowRepository].
-func (w *WorkflowRepository) CreateWorkflow(workflow *workflow.Workflow) error {
-	panic("unimplemented")
+func (w *WorkflowRepository) CreateWorkflow(ctx context.Context, workflow *workflow.Workflow) error {
+	 query := `
+        INSERT INTO workflows (
+            id,
+            name,
+            description
+        )
+        VALUES ($1, $2, $3)
+    `
+
+    _, err := w.db.ExecContext(
+        ctx,
+        query,
+        workflow.ID,
+        workflow.Name,
+        workflow.Description,
+    )
+
+    return err
 }
 
 // DeleteWorkflow implements [repository.WorkflowRepository].

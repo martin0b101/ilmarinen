@@ -22,13 +22,13 @@ lint:
 	go vet ./...
 
 database-up:
-	docker compose up -d
+	docker compose up -d postgres
 
 kafka-up:
 	docker compose up -d kafka
 
 database-down:
-	docker compose down
+	docker compose down postgres
 
 kafka-down:
 	docker compose down kafka

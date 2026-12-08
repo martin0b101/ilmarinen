@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	jobPkg "github.com/martin0b101/ilmarinen/internal/domain/job"
+	jobMapper "github.com/martin0b101/ilmarinen/internal/postgres/mappers/job"
 	pkgErrors "github.com/martin0b101/ilmarinen/internal/errors"
 	"github.com/martin0b101/ilmarinen/internal/postgres/model"
 	"github.com/martin0b101/ilmarinen/internal/repository"
@@ -72,7 +73,7 @@ func (jr *JobRepository) ClaimNext(ctx context.Context) (*jobPkg.Job, error) {
 		return nil, fmt.Errorf("claim next job: %w", err)
 	}
 
-	job, err := toDomain(jobModel)
+	job, err := jobMapper.ToDomain(jobModel)
 	if err != nil {
 		return nil, err
 	}
