@@ -1,6 +1,7 @@
 DB_URL=postgres://admin:password@0.0.0.0:5432/ilmarinen?sslmode=disable
+PROTO_FILES := $(wildcard proto/ilmarinen/v1/*.proto)
 
-.PHONY: test database-up database-down migrate-up migrate-down
+.PHONY: test database-up database-down migrate-up migrate-down gen
 
 
 default: 
@@ -38,3 +39,12 @@ migrate-up:
 
 migrate-down:
 	migrate -path migrations -database "$(DB_URL)" down 1
+
+gen: 
+	protoc \
+		--proto_path=proto \
+		--go_out=. \
+		--go_opt=module=ilmarinen \
+		--go-grpc_out=. \
+		--go-grpc_opt=module=ilmarinen \
+		$(PROTO_FILES)

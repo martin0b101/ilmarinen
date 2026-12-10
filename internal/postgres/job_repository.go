@@ -8,11 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	jobPkg "github.com/martin0b101/ilmarinen/internal/domain/job"
-	jobMapper "github.com/martin0b101/ilmarinen/internal/postgres/mappers/job"
 	pkgErrors "github.com/martin0b101/ilmarinen/internal/errors"
-	"github.com/martin0b101/ilmarinen/internal/postgres/model"
-	"github.com/martin0b101/ilmarinen/internal/repository"
+	"github.com/martin0b101/ilmarinen/internal/job"
 )
 
 type JobRepository struct {
@@ -20,7 +17,7 @@ type JobRepository struct {
 }
 
 // ClaimNext implements [repository.JobRepository].
-func (jr *JobRepository) ClaimNext(ctx context.Context) (*jobPkg.Job, error) {
+func (jr *JobRepository) ClaimNext(ctx context.Context) (*job.Job, error) {
 	query := `
         WITH next_job AS (
             SELECT id
@@ -50,19 +47,19 @@ func (jr *JobRepository) ClaimNext(ctx context.Context) (*jobPkg.Job, error) {
             j.completed_at
     `
 
-	var jobModel model.JobModel
+	var result *job.Job
 
 	err := jr.db.QueryRowContext(ctx, query).Scan(
-		&jobModel.ID,
-		&jobModel.Type,
-		&jobModel.Payload,
-		&jobModel.Status,
-		&jobModel.Attempts,
-		&jobModel.MaxAttempts,
-		&jobModel.ScheduledAt,
-		&jobModel.CreatedAt,
-		&jobModel.UpdatedAt,
-		&jobModel.CompletedAt,
+		&result.ID,
+		&result.JobType,
+		&result.Payload,
+		&result.Status,
+		&result.Attempts,
+		&result.MaxAttempts,
+		&result.ScheduledAt,
+		&result.CreatedAt,
+		&result.UpdatedAt,
+		&result.CompletedAt,
 	)
 
 	if err != nil {
@@ -73,15 +70,14 @@ func (jr *JobRepository) ClaimNext(ctx context.Context) (*jobPkg.Job, error) {
 		return nil, fmt.Errorf("claim next job: %w", err)
 	}
 
-	job, err := jobMapper.ToDomain(jobModel)
 	if err != nil {
 		return nil, err
 	}
-	return job, nil
+	return result, nil
 }
 
 // Create implements [repository.JobRepository].
-func (j *JobRepository) Create(ctx context.Context, job *jobPkg.Job) error {
+func (j *JobRepository) Create(ctx context.Context, job *job.Job) error {
 	query := `
         INSERT INTO jobs (
             id,
@@ -101,16 +97,16 @@ func (j *JobRepository) Create(ctx context.Context, job *jobPkg.Job) error {
 	_, err := j.db.ExecContext(
 		ctx,
 		query,
-		job.Id(),
-		job.Type(),
-		job.Payload(),
-		job.Status(),
-		job.Attempts(),
-		job.MaxAttempts(),
-		job.ScheduledAt(),
-		job.CreatedAt(),
-		job.UpdatedAt(),
-		job.CompletedAt(),
+		job.ID,
+		job.JobType,
+		job.Payload,
+		job.Status,
+		job.Attempts,
+		job.MaxAttempts,
+		job.ScheduledAt,
+		job.CreatedAt,
+		job.UpdatedAt,
+		job.CompletedAt,
 	)
 
 	if err != nil {
@@ -121,7 +117,7 @@ func (j *JobRepository) Create(ctx context.Context, job *jobPkg.Job) error {
 }
 
 // GetByID implements [repository.JobRepository].
-func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.JobModel, error) {
+func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*job.Job, error) {
 	query := `
         SELECT
             id,
@@ -138,11 +134,11 @@ func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.JobMo
         WHERE id = $1
     `
 
-	var job model.JobModel
+	var job *job.Job
 
 	err := j.db.QueryRowContext(ctx, query, id).Scan(
 		&job.ID,
-		&job.Type,
+		&job.JobType,
 		&job.Payload,
 		&job.Status,
 		&job.Attempts,
@@ -161,11 +157,11 @@ func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*model.JobMo
 		return nil, fmt.Errorf("get job by ID: %w", err)
 	}
 
-	return &job, nil
+	return job, nil
 }
 
 // Update implements [repository.JobRepository].
-func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *jobPkg.Job) error {
+func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *job.Job) error {
 
 	query := `
     UPDATE jobs
@@ -180,11 +176,11 @@ func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *jobPkg.Jo
 	result, err := j.db.ExecContext(
 		ctx,
 		query,
-		job.Status(),
-		job.Attempts(),
+		job.Status,
+		job.Attempts,
 		time.Now(),
 		time.Now(),
-		job.Id(),
+		job.ID,
 	)
 	if err != nil {
 		return fmt.Errorf("update job: %w", err)
@@ -196,13 +192,13 @@ func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *jobPkg.Jo
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("job with ID %s not found", job.Id())
+		return fmt.Errorf("job with ID %s not found", job.ID)
 	}
 
 	return nil
 }
 
-var _ repository.JobRepository = (*JobRepository)(nil)
+var _ job.JobRepository = (*JobRepository)(nil)
 
 func NewJobRepository(db *sql.DB) *JobRepository {
 	return &JobRepository{
