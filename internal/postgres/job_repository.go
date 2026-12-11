@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	pkgErrors "github.com/martin0b101/ilmarinen/internal/errors"
 	"github.com/martin0b101/ilmarinen/internal/job"
 )
 
@@ -16,97 +15,106 @@ type JobRepository struct {
 	db *sql.DB
 }
 
-// ClaimNext implements [repository.JobRepository].
+func NewJobRepository(db *sql.DB) *JobRepository {
+	return &JobRepository{
+		db: db,
+	}
+}
+
 func (jr *JobRepository) ClaimNext(ctx context.Context) (*job.Job, error) {
 	query := `
-        WITH next_job AS (
-            SELECT id
-            FROM jobs
-            WHERE status = 'PENDING'
-              AND scheduled_at <= NOW()
-            ORDER BY scheduled_at ASC, created_at ASC
-            LIMIT 1
-            FOR UPDATE SKIP LOCKED
-        )
-        UPDATE jobs AS j
-        SET
-            status = 'RUNNING',
-            updated_at = NOW()
-        FROM next_job
-        WHERE j.id = next_job.id
-        RETURNING
-            j.id,
-            j.job_type,
-            j.payload,
-            j.status,
-            j.attempts,
-            j.max_attempts,
-            j.scheduled_at,
-            j.created_at,
-            j.updated_at,
-            j.completed_at
-    `
+		SELECT
+			id,
+			operation_type,
+			execution_type,
+			payload,
+			status,
+			attempts,
+			max_attempts,
+			retry_delay,
+			scheduled_at,
+			created_at,
+			updated_at,
+			started_at,
+			completed_at
+		FROM jobs
+		WHERE status = 'PENDING'
+		AND scheduled_at <= NOW()
+		ORDER BY scheduled_at ASC, created_at ASC
+		LIMIT 1;
+	`
 
-	var result *job.Job
+	var retryDelay string
+	result := &job.Job{}
 
 	err := jr.db.QueryRowContext(ctx, query).Scan(
 		&result.ID,
 		&result.JobType,
+		&result.JobExecutionType,
 		&result.Payload,
 		&result.Status,
 		&result.Attempts,
 		&result.MaxAttempts,
+		&retryDelay,
 		&result.ScheduledAt,
 		&result.CreatedAt,
 		&result.UpdatedAt,
+		&result.StartedAt,
 		&result.CompletedAt,
 	)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, pkgErrors.ErrNoJobsAvailable
+			return nil, job.ErrNoJobsAvailable
 		}
 
 		return nil, fmt.Errorf("claim next job: %w", err)
 	}
 
+	result.RetryDelay, err = time.ParseDuration(retryDelay)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse retry delay: %w", err)
 	}
+
 	return result, nil
 }
 
-// Create implements [repository.JobRepository].
-func (j *JobRepository) Create(ctx context.Context, job *job.Job) error {
+func (jr *JobRepository) Create(ctx context.Context, j *job.Job) error {
 	query := `
-        INSERT INTO jobs (
-            id,
-            job_type,
-            payload,
-            status,
-            attempts,
-            max_attempts,
-            scheduled_at,
-            created_at,
-            updated_at,
-            completed_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-    `
+		INSERT INTO jobs (
+			id,
+			operation_type,
+			execution_type,
+			payload,
+			status,
+			attempts,
+			max_attempts,
+			retry_delay,
+			scheduled_at,
+			created_at,
+			updated_at,
+			started_at,
+			completed_at
+		)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+	`
 
-	_, err := j.db.ExecContext(
+	_, err := jr.db.ExecContext(
 		ctx,
 		query,
-		job.ID,
-		job.JobType,
-		job.Payload,
-		job.Status,
-		job.Attempts,
-		job.MaxAttempts,
-		job.ScheduledAt,
-		job.CreatedAt,
-		job.UpdatedAt,
-		job.CompletedAt,
+		j.ID,
+		j.JobType,
+		j.JobExecutionType,
+		j.Payload,
+		j.Status,
+		j.Attempts,
+		j.MaxAttempts,
+		j.RetryDelay.String(),
+		j.ScheduledAt,
+		j.CreatedAt,
+		j.UpdatedAt,
+		j.StartedAt,
+		j.CompletedAt,
 	)
 
 	if err != nil {
@@ -116,72 +124,89 @@ func (j *JobRepository) Create(ctx context.Context, job *job.Job) error {
 	return nil
 }
 
-// GetByID implements [repository.JobRepository].
-func (j *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*job.Job, error) {
+func (jr *JobRepository) GetByID(ctx context.Context, id uuid.UUID) (*job.Job, error) {
 	query := `
-        SELECT
-            id,
-            job_type,
-            payload,
-            status,
-            attempts,
-            max_attempts,
-            scheduled_at,
-            created_at,
-            updated_at,
-            completed_at
-        FROM jobs
-        WHERE id = $1
-    `
+		SELECT
+			id,
+			operation_type,
+			execution_type,
+			payload,
+			status,
+			attempts,
+			max_attempts,
+			retry_delay,
+			scheduled_at,
+			created_at,
+			updated_at,
+			started_at,
+			completed_at
+		FROM jobs
+		WHERE id = $1
+	`
 
-	var job *job.Job
+	j := &job.Job{}
 
-	err := j.db.QueryRowContext(ctx, query, id).Scan(
-		&job.ID,
-		&job.JobType,
-		&job.Payload,
-		&job.Status,
-		&job.Attempts,
-		&job.MaxAttempts,
-		&job.ScheduledAt,
-		&job.CreatedAt,
-		&job.UpdatedAt,
-		&job.CompletedAt,
+	var retryDelay string
+
+	err := jr.db.QueryRowContext(ctx, query, id).Scan(
+		&j.ID,
+		&j.JobType,
+		&j.JobExecutionType,
+		&j.Payload,
+		&j.Status,
+		&j.Attempts,
+		&j.MaxAttempts,
+		&retryDelay,
+		&j.ScheduledAt,
+		&j.CreatedAt,
+		&j.UpdatedAt,
+		&j.StartedAt,
+		&j.CompletedAt,
 	)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, fmt.Errorf("job with ID %s not found: %w", id, err)
+			return nil, fmt.Errorf("job with ID %s not found: %w", id, job.ErrJobNotFound)
 		}
 
 		return nil, fmt.Errorf("get job by ID: %w", err)
 	}
 
-	return job, nil
+	j.RetryDelay, err = time.ParseDuration(retryDelay)
+	if err != nil {
+		return nil, fmt.Errorf("parse retry delay: %w", err)
+	}
+
+	return j, nil
 }
 
-// Update implements [repository.JobRepository].
-func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *job.Job) error {
-
+func (jr *JobRepository) Update(ctx context.Context, id uuid.UUID, j *job.Job) error {
 	query := `
-    UPDATE jobs
-    SET
-        status = $1,
-        attempts = $2,
-        updated_at = $3,
-        completed_at = $4
-    WHERE id = $5
-`
+		UPDATE jobs
+		SET
+			status = $1,
+			attempts = $2,
+			retry_delay = $3,
+			scheduled_at = $4,
+			updated_at = $5,
+			started_at = $6,
+			completed_at = $7
+		WHERE id = $8
+	`
 
-	result, err := j.db.ExecContext(
+	result, err := jr.db.ExecContext(
 		ctx,
 		query,
-		job.Status,
-		job.Attempts,
-		time.Now(),
-		time.Now(),
-		job.ID,
+		j.Status,
+		j.Attempts,
+		j.RetryDelay.String(),
+		j.ScheduledAt,
+		j.UpdatedAt,
+		j.StartedAt,
+		j.CompletedAt,
+		id,
 	)
+
 	if err != nil {
 		return fmt.Errorf("update job: %w", err)
 	}
@@ -192,16 +217,10 @@ func (j *JobRepository) Update(ctx context.Context, id uuid.UUID, job *job.Job) 
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("job with ID %s not found", job.ID)
+		return fmt.Errorf("job with ID %s not found: %w", id, job.ErrJobNotFound)
 	}
 
 	return nil
 }
 
 var _ job.JobRepository = (*JobRepository)(nil)
-
-func NewJobRepository(db *sql.DB) *JobRepository {
-	return &JobRepository{
-		db: db,
-	}
-}

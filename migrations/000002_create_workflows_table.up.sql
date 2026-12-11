@@ -1,7 +1,0 @@
-CREATE TABLE workflows (
-    id UUID PRIMARY KEY,
-    name VARCHAR(50) NOT NULL,
-    description VARCHAR(120) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);

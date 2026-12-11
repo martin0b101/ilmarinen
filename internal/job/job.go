@@ -81,6 +81,11 @@ func (j *Job) Fail() error {
 		return ErrJobAlreadyRunning
 	}
 
+	if j.Attempts < j.MaxAttempts {
+		j.retry()
+		return nil
+	}
+
 	j.Status = Failed
 	j.markAsUpdated()
 	return nil
@@ -101,4 +106,10 @@ func (j *Job) Complete() error {
 
 func (j *Job) markAsUpdated() {
 	j.UpdatedAt = time.Now()
+}
+
+func (j *Job) retry() {
+	j.Status = Pending
+	j.ScheduledAt = time.Now().Add(j.RetryDelay)
+	j.markAsUpdated()
 }

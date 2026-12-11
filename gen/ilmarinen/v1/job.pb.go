@@ -81,6 +81,58 @@ func (JobStatus) EnumDescriptor() ([]byte, []int) {
 	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{0}
 }
 
+type ExecutionType int32
+
+const (
+	ExecutionType_EXECUTION_TYPE_UNSPECIFIED ExecutionType = 0
+	ExecutionType_EXECUTION_TYPE_NATIVE      ExecutionType = 1
+	ExecutionType_EXECUTION_TYPE_PLUGIN      ExecutionType = 2
+	ExecutionType_EXECUTION_TYPE_SANDBOX     ExecutionType = 3
+)
+
+// Enum value maps for ExecutionType.
+var (
+	ExecutionType_name = map[int32]string{
+		0: "EXECUTION_TYPE_UNSPECIFIED",
+		1: "EXECUTION_TYPE_NATIVE",
+		2: "EXECUTION_TYPE_PLUGIN",
+		3: "EXECUTION_TYPE_SANDBOX",
+	}
+	ExecutionType_value = map[string]int32{
+		"EXECUTION_TYPE_UNSPECIFIED": 0,
+		"EXECUTION_TYPE_NATIVE":      1,
+		"EXECUTION_TYPE_PLUGIN":      2,
+		"EXECUTION_TYPE_SANDBOX":     3,
+	}
+)
+
+func (x ExecutionType) Enum() *ExecutionType {
+	p := new(ExecutionType)
+	*p = x
+	return p
+}
+
+func (x ExecutionType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ExecutionType) Descriptor() protoreflect.EnumDescriptor {
+	return file_ilmarinen_v1_job_proto_enumTypes[1].Descriptor()
+}
+
+func (ExecutionType) Type() protoreflect.EnumType {
+	return &file_ilmarinen_v1_job_proto_enumTypes[1]
+}
+
+func (x ExecutionType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ExecutionType.Descriptor instead.
+func (ExecutionType) EnumDescriptor() ([]byte, []int) {
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{1}
+}
+
 type GetJobRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -126,17 +178,18 @@ func (x *GetJobRequest) GetId() string {
 }
 
 type GetJobResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	JobType       string                 `protobuf:"bytes,2,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
-	Status        JobStatus              `protobuf:"varint,3,opt,name=status,proto3,enum=ilmarinen.v1.JobStatus" json:"status,omitempty"`
-	Payload       *structpb.Struct       `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
-	Attempts      int32                  `protobuf:"varint,5,opt,name=attempts,proto3" json:"attempts,omitempty"`
-	ScheduledAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
-	CompletedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
-	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	JobType          string                 `protobuf:"bytes,2,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
+	JobExecutionType string                 `protobuf:"bytes,3,opt,name=job_execution_type,json=jobExecutionType,proto3" json:"job_execution_type,omitempty"`
+	Status           JobStatus              `protobuf:"varint,4,opt,name=status,proto3,enum=ilmarinen.v1.JobStatus" json:"status,omitempty"`
+	Payload          *structpb.Struct       `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`
+	Attempts         int32                  `protobuf:"varint,6,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	ScheduledAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
+	CompletedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	StartedAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetJobResponse) Reset() {
@@ -183,6 +236,13 @@ func (x *GetJobResponse) GetJobType() string {
 	return ""
 }
 
+func (x *GetJobResponse) GetJobExecutionType() string {
+	if x != nil {
+		return x.JobExecutionType
+	}
+	return ""
+}
+
 func (x *GetJobResponse) GetStatus() JobStatus {
 	if x != nil {
 		return x.Status
@@ -225,6 +285,174 @@ func (x *GetJobResponse) GetStartedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+type CreateJobRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	JobType          string                 `protobuf:"bytes,1,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
+	JobExecutionType ExecutionType          `protobuf:"varint,2,opt,name=job_execution_type,json=jobExecutionType,proto3,enum=ilmarinen.v1.ExecutionType" json:"job_execution_type,omitempty"`
+	Payload          *structpb.Struct       `protobuf:"bytes,3,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CreateJobRequest) Reset() {
+	*x = CreateJobRequest{}
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateJobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateJobRequest) ProtoMessage() {}
+
+func (x *CreateJobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateJobRequest.ProtoReflect.Descriptor instead.
+func (*CreateJobRequest) Descriptor() ([]byte, []int) {
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CreateJobRequest) GetJobType() string {
+	if x != nil {
+		return x.JobType
+	}
+	return ""
+}
+
+func (x *CreateJobRequest) GetJobExecutionType() ExecutionType {
+	if x != nil {
+		return x.JobExecutionType
+	}
+	return ExecutionType_EXECUTION_TYPE_UNSPECIFIED
+}
+
+func (x *CreateJobRequest) GetPayload() *structpb.Struct {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+type CreateJobResponse struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	JobType          string                 `protobuf:"bytes,2,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
+	JobExecutionType ExecutionType          `protobuf:"varint,3,opt,name=job_execution_type,json=jobExecutionType,proto3,enum=ilmarinen.v1.ExecutionType" json:"job_execution_type,omitempty"`
+	Status           JobStatus              `protobuf:"varint,4,opt,name=status,proto3,enum=ilmarinen.v1.JobStatus" json:"status,omitempty"`
+	Payload          *structpb.Struct       `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`
+	Attempts         int32                  `protobuf:"varint,6,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	ScheduledAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
+	CompletedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	StartedAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CreateJobResponse) Reset() {
+	*x = CreateJobResponse{}
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateJobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateJobResponse) ProtoMessage() {}
+
+func (x *CreateJobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateJobResponse.ProtoReflect.Descriptor instead.
+func (*CreateJobResponse) Descriptor() ([]byte, []int) {
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CreateJobResponse) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CreateJobResponse) GetJobType() string {
+	if x != nil {
+		return x.JobType
+	}
+	return ""
+}
+
+func (x *CreateJobResponse) GetJobExecutionType() ExecutionType {
+	if x != nil {
+		return x.JobExecutionType
+	}
+	return ExecutionType_EXECUTION_TYPE_UNSPECIFIED
+}
+
+func (x *CreateJobResponse) GetStatus() JobStatus {
+	if x != nil {
+		return x.Status
+	}
+	return JobStatus_JOB_STATUS_UNSPECIFIED
+}
+
+func (x *CreateJobResponse) GetPayload() *structpb.Struct {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *CreateJobResponse) GetAttempts() int32 {
+	if x != nil {
+		return x.Attempts
+	}
+	return 0
+}
+
+func (x *CreateJobResponse) GetScheduledAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ScheduledAt
+	}
+	return nil
+}
+
+func (x *CreateJobResponse) GetCompletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompletedAt
+	}
+	return nil
+}
+
+func (x *CreateJobResponse) GetStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartedAt
+	}
+	return nil
+}
+
 type ListJobsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -233,7 +461,7 @@ type ListJobsRequest struct {
 
 func (x *ListJobsRequest) Reset() {
 	*x = ListJobsRequest{}
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[2]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -245,7 +473,7 @@ func (x *ListJobsRequest) String() string {
 func (*ListJobsRequest) ProtoMessage() {}
 
 func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[2]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -258,7 +486,7 @@ func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsRequest.ProtoReflect.Descriptor instead.
 func (*ListJobsRequest) Descriptor() ([]byte, []int) {
-	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{2}
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{4}
 }
 
 type ListJobsResponse struct {
@@ -270,7 +498,7 @@ type ListJobsResponse struct {
 
 func (x *ListJobsResponse) Reset() {
 	*x = ListJobsResponse{}
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[3]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -282,7 +510,7 @@ func (x *ListJobsResponse) String() string {
 func (*ListJobsResponse) ProtoMessage() {}
 
 func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[3]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -295,7 +523,7 @@ func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsResponse.ProtoReflect.Descriptor instead.
 func (*ListJobsResponse) Descriptor() ([]byte, []int) {
-	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{3}
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListJobsResponse) GetJobs() []*Job {
@@ -306,22 +534,23 @@ func (x *ListJobsResponse) GetJobs() []*Job {
 }
 
 type Job struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	JobType       string                 `protobuf:"bytes,2,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
-	Status        JobStatus              `protobuf:"varint,3,opt,name=status,proto3,enum=ilmarinen.v1.JobStatus" json:"status,omitempty"`
-	Payload       *structpb.Struct       `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
-	Attempts      int32                  `protobuf:"varint,5,opt,name=attempts,proto3" json:"attempts,omitempty"`
-	ScheduledAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
-	CompletedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
-	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	JobType          string                 `protobuf:"bytes,2,opt,name=job_type,json=jobType,proto3" json:"job_type,omitempty"`
+	JobExecutionType string                 `protobuf:"bytes,3,opt,name=job_execution_type,json=jobExecutionType,proto3" json:"job_execution_type,omitempty"`
+	Status           JobStatus              `protobuf:"varint,4,opt,name=status,proto3,enum=ilmarinen.v1.JobStatus" json:"status,omitempty"`
+	Payload          *structpb.Struct       `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"`
+	Attempts         int32                  `protobuf:"varint,6,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	ScheduledAt      *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=scheduled_at,json=scheduledAt,proto3" json:"scheduled_at,omitempty"`
+	CompletedAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	StartedAt        *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
 	*x = Job{}
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[4]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -333,7 +562,7 @@ func (x *Job) String() string {
 func (*Job) ProtoMessage() {}
 
 func (x *Job) ProtoReflect() protoreflect.Message {
-	mi := &file_ilmarinen_v1_job_proto_msgTypes[4]
+	mi := &file_ilmarinen_v1_job_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -346,7 +575,7 @@ func (x *Job) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Job.ProtoReflect.Descriptor instead.
 func (*Job) Descriptor() ([]byte, []int) {
-	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{4}
+	return file_ilmarinen_v1_job_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Job) GetId() string {
@@ -359,6 +588,13 @@ func (x *Job) GetId() string {
 func (x *Job) GetJobType() string {
 	if x != nil {
 		return x.JobType
+	}
+	return ""
+}
+
+func (x *Job) GetJobExecutionType() string {
+	if x != nil {
+		return x.JobExecutionType
 	}
 	return ""
 }
@@ -411,39 +647,62 @@ const file_ilmarinen_v1_job_proto_rawDesc = "" +
 	"\n" +
 	"\x16ilmarinen/v1/job.proto\x12\filmarinen.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x1f\n" +
 	"\rGetJobRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\xf4\x02\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\xa2\x03\n" +
 	"\x0eGetJobResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
-	"\bjob_type\x18\x02 \x01(\tR\ajobType\x12/\n" +
-	"\x06status\x18\x03 \x01(\x0e2\x17.ilmarinen.v1.JobStatusR\x06status\x121\n" +
-	"\apayload\x18\x04 \x01(\v2\x17.google.protobuf.StructR\apayload\x12\x1a\n" +
-	"\battempts\x18\x05 \x01(\x05R\battempts\x12=\n" +
-	"\fscheduled_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x12=\n" +
-	"\fcompleted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x129\n" +
+	"\bjob_type\x18\x02 \x01(\tR\ajobType\x12,\n" +
+	"\x12job_execution_type\x18\x03 \x01(\tR\x10jobExecutionType\x12/\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x17.ilmarinen.v1.JobStatusR\x06status\x121\n" +
+	"\apayload\x18\x05 \x01(\v2\x17.google.protobuf.StructR\apayload\x12\x1a\n" +
+	"\battempts\x18\x06 \x01(\x05R\battempts\x12=\n" +
+	"\fscheduled_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x12=\n" +
+	"\fcompleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x129\n" +
 	"\n" +
-	"started_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\x11\n" +
+	"started_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\xab\x01\n" +
+	"\x10CreateJobRequest\x12\x19\n" +
+	"\bjob_type\x18\x01 \x01(\tR\ajobType\x12I\n" +
+	"\x12job_execution_type\x18\x02 \x01(\x0e2\x1b.ilmarinen.v1.ExecutionTypeR\x10jobExecutionType\x121\n" +
+	"\apayload\x18\x03 \x01(\v2\x17.google.protobuf.StructR\apayload\"\xc2\x03\n" +
+	"\x11CreateJobResponse\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
+	"\bjob_type\x18\x02 \x01(\tR\ajobType\x12I\n" +
+	"\x12job_execution_type\x18\x03 \x01(\x0e2\x1b.ilmarinen.v1.ExecutionTypeR\x10jobExecutionType\x12/\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x17.ilmarinen.v1.JobStatusR\x06status\x121\n" +
+	"\apayload\x18\x05 \x01(\v2\x17.google.protobuf.StructR\apayload\x12\x1a\n" +
+	"\battempts\x18\x06 \x01(\x05R\battempts\x12=\n" +
+	"\fscheduled_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x12=\n" +
+	"\fcompleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x129\n" +
+	"\n" +
+	"started_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\x11\n" +
 	"\x0fListJobsRequest\"9\n" +
 	"\x10ListJobsResponse\x12%\n" +
-	"\x04jobs\x18\x01 \x03(\v2\x11.ilmarinen.v1.JobR\x04jobs\"\xe9\x02\n" +
+	"\x04jobs\x18\x01 \x03(\v2\x11.ilmarinen.v1.JobR\x04jobs\"\x97\x03\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
-	"\bjob_type\x18\x02 \x01(\tR\ajobType\x12/\n" +
-	"\x06status\x18\x03 \x01(\x0e2\x17.ilmarinen.v1.JobStatusR\x06status\x121\n" +
-	"\apayload\x18\x04 \x01(\v2\x17.google.protobuf.StructR\apayload\x12\x1a\n" +
-	"\battempts\x18\x05 \x01(\x05R\battempts\x12=\n" +
-	"\fscheduled_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x12=\n" +
-	"\fcompleted_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x129\n" +
+	"\bjob_type\x18\x02 \x01(\tR\ajobType\x12,\n" +
+	"\x12job_execution_type\x18\x03 \x01(\tR\x10jobExecutionType\x12/\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x17.ilmarinen.v1.JobStatusR\x06status\x121\n" +
+	"\apayload\x18\x05 \x01(\v2\x17.google.protobuf.StructR\apayload\x12\x1a\n" +
+	"\battempts\x18\x06 \x01(\x05R\battempts\x12=\n" +
+	"\fscheduled_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vscheduledAt\x12=\n" +
+	"\fcompleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x129\n" +
 	"\n" +
-	"started_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt*\xa1\x01\n" +
+	"started_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt*\xa1\x01\n" +
 	"\tJobStatus\x12\x1a\n" +
 	"\x16JOB_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12JOB_STATUS_PENDING\x10\x01\x12\x16\n" +
 	"\x12JOB_STATUS_RUNNING\x10\x02\x12\x18\n" +
 	"\x14JOB_STATUS_COMPLETED\x10\x03\x12\x15\n" +
 	"\x11JOB_STATUS_FAILED\x10\x04\x12\x17\n" +
-	"\x13JOB_STATUS_CANCELED\x10\x052\x9c\x01\n" +
+	"\x13JOB_STATUS_CANCELED\x10\x05*\x81\x01\n" +
+	"\rExecutionType\x12\x1e\n" +
+	"\x1aEXECUTION_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15EXECUTION_TYPE_NATIVE\x10\x01\x12\x19\n" +
+	"\x15EXECUTION_TYPE_PLUGIN\x10\x02\x12\x1a\n" +
+	"\x16EXECUTION_TYPE_SANDBOX\x10\x032\xea\x01\n" +
 	"\n" +
-	"JobService\x12C\n" +
+	"JobService\x12L\n" +
+	"\tCreateJob\x12\x1e.ilmarinen.v1.CreateJobRequest\x1a\x1f.ilmarinen.v1.CreateJobResponse\x12C\n" +
 	"\x06GetJob\x12\x1b.ilmarinen.v1.GetJobRequest\x1a\x1c.ilmarinen.v1.GetJobResponse\x12I\n" +
 	"\bListJobs\x12\x1d.ilmarinen.v1.ListJobsRequest\x1a\x1e.ilmarinen.v1.ListJobsResponseB(Z&ilmarinen/gen/ilmarinen/v1;ilmarinenv1b\x06proto3"
 
@@ -459,39 +718,52 @@ func file_ilmarinen_v1_job_proto_rawDescGZIP() []byte {
 	return file_ilmarinen_v1_job_proto_rawDescData
 }
 
-var file_ilmarinen_v1_job_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_ilmarinen_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_ilmarinen_v1_job_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_ilmarinen_v1_job_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_ilmarinen_v1_job_proto_goTypes = []any{
 	(JobStatus)(0),                // 0: ilmarinen.v1.JobStatus
-	(*GetJobRequest)(nil),         // 1: ilmarinen.v1.GetJobRequest
-	(*GetJobResponse)(nil),        // 2: ilmarinen.v1.GetJobResponse
-	(*ListJobsRequest)(nil),       // 3: ilmarinen.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),      // 4: ilmarinen.v1.ListJobsResponse
-	(*Job)(nil),                   // 5: ilmarinen.v1.Job
-	(*structpb.Struct)(nil),       // 6: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(ExecutionType)(0),            // 1: ilmarinen.v1.ExecutionType
+	(*GetJobRequest)(nil),         // 2: ilmarinen.v1.GetJobRequest
+	(*GetJobResponse)(nil),        // 3: ilmarinen.v1.GetJobResponse
+	(*CreateJobRequest)(nil),      // 4: ilmarinen.v1.CreateJobRequest
+	(*CreateJobResponse)(nil),     // 5: ilmarinen.v1.CreateJobResponse
+	(*ListJobsRequest)(nil),       // 6: ilmarinen.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),      // 7: ilmarinen.v1.ListJobsResponse
+	(*Job)(nil),                   // 8: ilmarinen.v1.Job
+	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
 }
 var file_ilmarinen_v1_job_proto_depIdxs = []int32{
 	0,  // 0: ilmarinen.v1.GetJobResponse.status:type_name -> ilmarinen.v1.JobStatus
-	6,  // 1: ilmarinen.v1.GetJobResponse.payload:type_name -> google.protobuf.Struct
-	7,  // 2: ilmarinen.v1.GetJobResponse.scheduled_at:type_name -> google.protobuf.Timestamp
-	7,  // 3: ilmarinen.v1.GetJobResponse.completed_at:type_name -> google.protobuf.Timestamp
-	7,  // 4: ilmarinen.v1.GetJobResponse.started_at:type_name -> google.protobuf.Timestamp
-	5,  // 5: ilmarinen.v1.ListJobsResponse.jobs:type_name -> ilmarinen.v1.Job
-	0,  // 6: ilmarinen.v1.Job.status:type_name -> ilmarinen.v1.JobStatus
-	6,  // 7: ilmarinen.v1.Job.payload:type_name -> google.protobuf.Struct
-	7,  // 8: ilmarinen.v1.Job.scheduled_at:type_name -> google.protobuf.Timestamp
-	7,  // 9: ilmarinen.v1.Job.completed_at:type_name -> google.protobuf.Timestamp
-	7,  // 10: ilmarinen.v1.Job.started_at:type_name -> google.protobuf.Timestamp
-	1,  // 11: ilmarinen.v1.JobService.GetJob:input_type -> ilmarinen.v1.GetJobRequest
-	3,  // 12: ilmarinen.v1.JobService.ListJobs:input_type -> ilmarinen.v1.ListJobsRequest
-	2,  // 13: ilmarinen.v1.JobService.GetJob:output_type -> ilmarinen.v1.GetJobResponse
-	4,  // 14: ilmarinen.v1.JobService.ListJobs:output_type -> ilmarinen.v1.ListJobsResponse
-	13, // [13:15] is the sub-list for method output_type
-	11, // [11:13] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	9,  // 1: ilmarinen.v1.GetJobResponse.payload:type_name -> google.protobuf.Struct
+	10, // 2: ilmarinen.v1.GetJobResponse.scheduled_at:type_name -> google.protobuf.Timestamp
+	10, // 3: ilmarinen.v1.GetJobResponse.completed_at:type_name -> google.protobuf.Timestamp
+	10, // 4: ilmarinen.v1.GetJobResponse.started_at:type_name -> google.protobuf.Timestamp
+	1,  // 5: ilmarinen.v1.CreateJobRequest.job_execution_type:type_name -> ilmarinen.v1.ExecutionType
+	9,  // 6: ilmarinen.v1.CreateJobRequest.payload:type_name -> google.protobuf.Struct
+	1,  // 7: ilmarinen.v1.CreateJobResponse.job_execution_type:type_name -> ilmarinen.v1.ExecutionType
+	0,  // 8: ilmarinen.v1.CreateJobResponse.status:type_name -> ilmarinen.v1.JobStatus
+	9,  // 9: ilmarinen.v1.CreateJobResponse.payload:type_name -> google.protobuf.Struct
+	10, // 10: ilmarinen.v1.CreateJobResponse.scheduled_at:type_name -> google.protobuf.Timestamp
+	10, // 11: ilmarinen.v1.CreateJobResponse.completed_at:type_name -> google.protobuf.Timestamp
+	10, // 12: ilmarinen.v1.CreateJobResponse.started_at:type_name -> google.protobuf.Timestamp
+	8,  // 13: ilmarinen.v1.ListJobsResponse.jobs:type_name -> ilmarinen.v1.Job
+	0,  // 14: ilmarinen.v1.Job.status:type_name -> ilmarinen.v1.JobStatus
+	9,  // 15: ilmarinen.v1.Job.payload:type_name -> google.protobuf.Struct
+	10, // 16: ilmarinen.v1.Job.scheduled_at:type_name -> google.protobuf.Timestamp
+	10, // 17: ilmarinen.v1.Job.completed_at:type_name -> google.protobuf.Timestamp
+	10, // 18: ilmarinen.v1.Job.started_at:type_name -> google.protobuf.Timestamp
+	4,  // 19: ilmarinen.v1.JobService.CreateJob:input_type -> ilmarinen.v1.CreateJobRequest
+	2,  // 20: ilmarinen.v1.JobService.GetJob:input_type -> ilmarinen.v1.GetJobRequest
+	6,  // 21: ilmarinen.v1.JobService.ListJobs:input_type -> ilmarinen.v1.ListJobsRequest
+	5,  // 22: ilmarinen.v1.JobService.CreateJob:output_type -> ilmarinen.v1.CreateJobResponse
+	3,  // 23: ilmarinen.v1.JobService.GetJob:output_type -> ilmarinen.v1.GetJobResponse
+	7,  // 24: ilmarinen.v1.JobService.ListJobs:output_type -> ilmarinen.v1.ListJobsResponse
+	22, // [22:25] is the sub-list for method output_type
+	19, // [19:22] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_ilmarinen_v1_job_proto_init() }
@@ -504,8 +776,8 @@ func file_ilmarinen_v1_job_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ilmarinen_v1_job_proto_rawDesc), len(file_ilmarinen_v1_job_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   5,
+			NumEnums:      2,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

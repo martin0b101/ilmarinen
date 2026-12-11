@@ -2,12 +2,15 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
 
 	"github.com/martin0b101/ilmarinen/config"
+	ilmarinenv1 "github.com/martin0b101/ilmarinen/gen/ilmarinen/v1"
+	grpcserver "github.com/martin0b101/ilmarinen/grpc"
 	"github.com/martin0b101/ilmarinen/internal/execution"
 	"github.com/martin0b101/ilmarinen/internal/execution/native"
 	"github.com/martin0b101/ilmarinen/internal/job"
@@ -46,6 +49,7 @@ func run() error {
 	}
 	defer db.Close()
 
+	grpcServer := grpcserver.NewServer(fmt.Sprintf(":%d", cfg.Port))
 
 	jobRepository := postgres.NewJobRepository(db)
 	jobService := job.NewJobService(jobRepository)
@@ -56,7 +60,6 @@ func run() error {
 
 	pdfGenerator := pdf.NewPdfGenerator()
 	excelGenerator := excel.NewExcelGenerator()
-
 
 	reportGenerator, err := report.NewReportGenerator(pdfGenerator, excelGenerator)
 	if err != nil {
@@ -71,11 +74,26 @@ func run() error {
 
 	executorEngine, err := execution.NewEngine(nativeExecutor)
 
+	jobHandler := grpcserver.NewJobHandler(jobService, &cfg.Job)
+
+	ilmarinenv1.RegisterJobServiceServer(
+		grpcServer.Server(),
+		jobHandler,	
+	)
+
+	go func() {
+		fmt.Println("Starting GRPC server...")
+		if err := grpcServer.Start(); err != nil {
+			log.Printf("gRPC server stopped: %v", err)
+		}
+	}()
 
 	workerPool := worker.NewWokerPool(cfg.Worker, jobService, executorEngine)
-	workerPool.Start(ctx)
-
-	// _ = worker.NewWorker(executorEngine)
+	fmt.Println("Starting worker pool...")
+	err = workerPool.Start(ctx)
+	if err != nil {
+    	return err
+	}
 
 	return nil
 }

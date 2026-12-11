@@ -14,12 +14,31 @@ message GetJobRequest {
 message GetJobResponse {
     string id = 1;
     string job_type = 2;
-    JobStatus status = 3;
-    google.protobuf.Struct payload = 4;
-    int32 attempts = 5;
-    google.protobuf.Timestamp scheduled_at = 6;
-    google.protobuf.Timestamp completed_at = 7;
-    google.protobuf.Timestamp started_at = 8;
+    string job_execution_type = 3;
+    JobStatus status = 4;
+    google.protobuf.Struct payload = 5;
+    int32 attempts = 6;
+    google.protobuf.Timestamp scheduled_at = 7;
+    google.protobuf.Timestamp completed_at = 8;
+    google.protobuf.Timestamp started_at = 9;
+}
+
+message CreateJobRequest {
+    string job_type = 1;
+    ExecutionType job_execution_type = 2;
+    google.protobuf.Struct payload = 3;
+}
+
+message CreateJobResponse {
+    string id = 1;
+    string job_type = 2;
+    ExecutionType job_execution_type = 3;
+    JobStatus status = 4;
+    google.protobuf.Struct payload = 5;
+    int32 attempts = 6;
+    google.protobuf.Timestamp scheduled_at = 7;
+    google.protobuf.Timestamp completed_at = 8;
+    google.protobuf.Timestamp started_at = 9;
 }
 
 message ListJobsRequest {}
@@ -31,12 +50,13 @@ message ListJobsResponse {
 message Job {
     string id = 1;
     string job_type = 2;
-    JobStatus status = 3;
-    google.protobuf.Struct payload = 4;
-    int32 attempts = 5;
-    google.protobuf.Timestamp scheduled_at = 6;
-    google.protobuf.Timestamp completed_at = 7;
-    google.protobuf.Timestamp started_at = 8;
+    string job_execution_type = 3;
+    JobStatus status = 4;
+    google.protobuf.Struct payload = 5;
+    int32 attempts = 6;
+    google.protobuf.Timestamp scheduled_at = 7;
+    google.protobuf.Timestamp completed_at = 8;
+    google.protobuf.Timestamp started_at = 9;
 }
 
 enum JobStatus {
@@ -48,7 +68,15 @@ enum JobStatus {
     JOB_STATUS_CANCELED = 5;
 }
 
+enum ExecutionType {
+    EXECUTION_TYPE_UNSPECIFIED = 0;
+    EXECUTION_TYPE_NATIVE = 1;
+    EXECUTION_TYPE_PLUGIN = 2;
+    EXECUTION_TYPE_SANDBOX = 3;
+}
+
 service JobService {
+    rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
     rpc GetJob(GetJobRequest) returns (GetJobResponse);
     rpc ListJobs(ListJobsRequest) returns (ListJobsResponse);
 }
