@@ -11,7 +11,7 @@ type Server struct {
 	addr string
 }
 
-func NewServer(addr string, ) *Server {
+func NewServer(addr string) *Server {
 	s := grpcPkg.NewServer()
 	return &Server{
 		server: s,

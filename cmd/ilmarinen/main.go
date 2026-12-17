@@ -10,7 +10,7 @@ import (
 
 	"github.com/martin0b101/ilmarinen/config"
 	ilmarinenv1 "github.com/martin0b101/ilmarinen/gen/ilmarinen/v1"
-	grpcserver "github.com/martin0b101/ilmarinen/grpc"
+	grpcserver "github.com/martin0b101/ilmarinen/internal/grpc"
 	"github.com/martin0b101/ilmarinen/internal/execution"
 	"github.com/martin0b101/ilmarinen/internal/execution/native"
 	"github.com/martin0b101/ilmarinen/internal/job"
